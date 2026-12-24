@@ -69,6 +69,16 @@ describe('published tarball contents', () => {
     }
   );
 
+  it('asks consumers for an axios with the GHSA-26pv-57r2-4g6r fix (1.22.0 or later)', () => {
+    // Our own lockfile does not reach a consumer; the range in the manifest does.
+    const manifest = JSON.parse(readFileSync(join(PKG_ROOT, 'package.json'), 'utf8')) as {
+      dependencies: Record<string, string>;
+    };
+    const floor = /^\^1\.(\d+)\.\d+$/.exec(manifest.dependencies.axios);
+
+    expect(Number(floor?.[1])).toBeGreaterThanOrEqual(22);
+  });
+
   it('packs the log-shape schema', () => {
     expect(packed).toContain(LOG_SCHEMA_FILE.replace('./', ''));
   });
